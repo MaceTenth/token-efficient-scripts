@@ -344,3 +344,12 @@ token counter: chars/4 proxy
 - output-control: rows -> aggregate: 147236 -> 2 (100%), same_answer=True
 - code: python walk -> find|wc: 32 -> 20 (38%), same_answer=True
 - predicate pushdown: 1.65x faster
+
+---
+# /bench run — 2026-12-07
+
+token counter: chars/4 proxy
+- output-control: grep -> grep -c: 77818 -> 2 (100%), same_answer=True
+- output-control: rows -> aggregate: 147236 -> 2 (100%), same_answer=True
+- code: python walk -> find|wc: 32 -> 20 (38%), same_answer=True
+- predicate pushdown: 1.67x faster
