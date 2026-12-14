@@ -284,3 +284,22 @@ applicable scenarios: 10/10
 - total habit -> recommended: 24081 -> 645 tok (97.3%), 1.28s -> 1.23s
 - generic cuts that lost the answer (expected): clang++ template error (2 errors) ... | head -20; clang++ template error (2 errors) ... | tail -20
 - all recommended forms kept the answer: True
+
+---
+# /bench-verify run — 2026-12-14
+
+token counter: chars/4 proxy
+applicable scenarios: 10/10
+- pytest, 300 tests pass: 689 -> 1 tok (99.8%), answer kept: True, 0.278s -> 0.284s
+- pytest, 1 of 301 fails: 799 -> 48 tok (93.9%), answer kept: True, 0.319s -> 0.283s
+- pytest, 1 fails + 30 warnings: 2332 -> 61 tok (97.3%), answer kept: True, 0.282s -> 0.290s
+- clang++ template error (2 errors): 9965 -> 197 tok (98.0%), answer kept: True, 0.205s -> 0.215s
+- cargo build (3 type errors): 268 -> 78 tok (70.8%), answer kept: True, 0.044s -> 0.045s
+- git log, last 20 commits: 817 -> 222 tok (72.8%), answer kept: True, 0.010s -> 0.012s
+- git: files in one commit: 427 -> 8 tok (98.1%), answer kept: True, 0.012s -> 0.012s
+- git: files changed in 10 commits: 2987 -> 30 tok (98.9%), answer kept: True, 0.012s -> 0.010s
+- unzip 400 files: 3937 -> 0 tok (100.0%), answer kept: True, 0.081s -> 0.081s
+- tar -x 400 files: 1860 -> 0 tok (100.0%), answer kept: True, 0.178s -> 0.167s
+- total habit -> recommended: 24081 -> 645 tok (97.3%), 1.42s -> 1.40s
+- generic cuts that lost the answer (expected): clang++ template error (2 errors) ... | head -20; clang++ template error (2 errors) ... | tail -20
+- all recommended forms kept the answer: True
