@@ -2,6 +2,40 @@
 
 All notable changes to the `token-efficient-scripts` plugin. Earlier history is in the git log.
 
+## 0.8.0 — 2026-12-28
+
+### Added
+- **Shell fix** (`SessionStart`, on by default, option `shell_fix`): unmatched globs pass through in
+  zsh as they do in bash, and `timeout` exists on macOS.
+- **`/token-audit`** and `scripts/token-audit.py`: local, read-only report on cost shape, tool output,
+  shell failures, compactions, and startup items that are never used.
+- **Focused compaction summary** (`PreCompact`, opt-in, option `focused_summary`).
+- `scripts/test-session-hooks.py`: 41 tests. `bench-recovery.py` gains ladder E (one call).
+- Cheat-sheet row for unquoted globs in zsh, with a test.
+
+### Changed
+- `SKILL.md` leads with **round trips before tokens**, and the recovery ladder merges `--help` and the
+  tight man grep into one call. The `man` hook's denial says the same.
+- `SKILL.md` no longer sends agents to Grep/Glob first; the tested sessions did not offer them.
+- The self-improvement protocol and validation summary moved to `references/maintenance.md`.
+  `SKILL.md` is about 24% smaller (3,821 to 2,906 tokens, chars/4).
+
+### Removed
+- The `Stop` hook and `on-stop.sh`: it re-measured the same synthetic file after every reply.
+
+### Measured
+- 30 days of one user's transcripts (about 61,000 calls): context re-reads were about 62% of estimated
+  cost; 529 zsh glob failures and 58 missing-`timeout` failures.
+- Recovery, chars/4 proxy: 9 calls / 378 tokens to 5 calls / 546 tokens, 6/8 solved both ways.
+- Summaries, five real sessions, 60 questions: focused 2,202 tokens at 73% recall; default format
+  regenerated on the same input 3,419 tokens at 77%. The difference is within noise.
+
+### Explicitly not claimed
+- **No measured cost saving.** 60 A/B runs on five short tasks: v0.7.0 cut tool output about 27% but
+  cost was unchanged. v0.8.0 as a whole has not been A/B tested, and long sessions were not tested.
+- **No summary format won.** Prose, Markdown, YAML and triples were all within noise of each other.
+- Always-loaded rules were tested and **not shipped**: less output, slightly more calls, same cost.
+
 ## 0.7.0 — 2026-10-19
 
 ### Added — commands run only to check something

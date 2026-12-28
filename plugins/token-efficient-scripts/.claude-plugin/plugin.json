@@ -1,9 +1,23 @@
 {
   "name": "token-efficient-scripts",
   "displayName": "Token-Efficient Scripts",
-  "version": "0.7.0",
-  "description": "Write throwaway bash/python for one-off file & data tasks so they cost minimal tokens and run fast. Also covers recovering from a failed command without paying for a man page. Ships a PreToolUse hook that actually blocks an unfiltered `man` and hands back the cheaper ladder. Also covers asking tests, builds, git and archive tools for their verdict instead of their log. Bundles the skill, /bench, /bench-recovery and /bench-verify commands that re-run the benchmarks and log new findings, and a stop hook.",
+  "version": "0.8.0",
+  "description": "Write throwaway bash/python for one-off file & data tasks so they cost minimal tokens and run fast. Also covers recovering from a failed command without paying for a man page. Ships a PreToolUse hook that actually blocks an unfiltered `man` and hands back the cheaper ladder. Also covers asking tests, builds, git and archive tools for their verdict instead of their log. Bundles the skill, /bench, /bench-recovery and /bench-verify commands that re-run the benchmarks and log new findings. A SessionStart hook makes unquoted globs and `timeout` work on macOS, /token-audit shows where your tokens really go, and an opt-in hook writes focused compaction summaries.",
   "author": { "name": "MaceTenth", "url": "https://github.com/MaceTenth" },
   "license": "MIT",
-  "keywords": ["tokens", "cost", "bash", "python", "efficiency", "throwaway-scripts", "man-pages", "error-recovery", "bsd-vs-gnu", "test-output", "build-logs", "git"]
+  "keywords": ["tokens", "cost", "bash", "python", "efficiency", "throwaway-scripts", "man-pages", "error-recovery", "bsd-vs-gnu", "test-output", "build-logs", "git", "context-audit", "compaction"],
+  "userConfig": {
+    "shell_fix": {
+      "type": "boolean",
+      "title": "Shell fix",
+      "description": "Make unmatched globs behave as in bash and provide `timeout` on macOS, so commands work first time.",
+      "default": true
+    },
+    "focused_summary": {
+      "type": "boolean",
+      "title": "Focused compaction summaries",
+      "description": "Replace the default compaction summary sections with a shorter handoff: goal, decisions and why, exact identifiers, failures, next step.",
+      "default": false
+    }
+  }
 }

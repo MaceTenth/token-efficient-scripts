@@ -59,7 +59,9 @@ for rel in [(*PLUG, "scripts", "bench.py"), (*PLUG, "scripts", "bench-recovery.p
             (*PLUG, "scripts", "bench-verify.py"), (*PLUG, "scripts", "run-bench-verify.sh"),
             (*PLUG, "commands", "bench-verify.md"),
             (*PLUG, "scripts", "test-cheatsheet.py"), (*PLUG, "scripts", "test-pre-bash-man.py"),
-            (*PLUG, "scripts", "pre-bash-man.py"), (*PLUG, "hooks", "hooks.json"),
+            (*PLUG, "scripts", "pre-bash-man.py"), (*PLUG, "scripts", "test-session-hooks.py"),
+            (*PLUG, "scripts", "session-start.sh"), (*PLUG, "scripts", "shell-env.sh"), (*PLUG, "scripts", "pre-compact.sh"),
+            (*PLUG, "scripts", "token-audit.py"), (*PLUG, "commands", "token-audit.md"), (*PLUG, "hooks", "hooks.json"),
             (*PLUG, "commands", "bench.md"), (*PLUG, "commands", "bench-recovery.md"),
             ("RELEASING.md",)]:
     (ok if os.path.exists(P(*rel)) else err)(os.path.join(*rel))
@@ -68,7 +70,7 @@ try:
 except Exception as e: err(f"hooks.json invalid: {e}")
 
 print("\ntest suites")
-for name in ("test-cheatsheet.py", "test-pre-bash-man.py"):
+for name in ("test-cheatsheet.py", "test-pre-bash-man.py", "test-session-hooks.py"):
     r = s.run([sys.executable, P(*PLUG, "scripts", name)], capture_output=True, text=True)
     tail = [l for l in r.stdout.strip().splitlines() if l.strip()][-1] if r.stdout.strip() else "no output"
     (ok if r.returncode == 0 else err)(f"{name}: {tail}")
@@ -77,7 +79,7 @@ print("\nweekly task wiring")
 wt = read(os.path.expanduser("~/.claude/scheduled-tasks/token-efficient-scripts-weekly-bench/SKILL.md"))
 if not wt: warn("weekly task file not found on this host (fine if you are not the maintainer)")
 else:
-    for scr in ("bench.py", "bench-recovery.py", "bench-verify.py", "test-cheatsheet.py", "test-pre-bash-man.py"):
+    for scr in ("bench.py", "bench-recovery.py", "bench-verify.py", "test-cheatsheet.py", "test-pre-bash-man.py", "test-session-hooks.py"):
         (ok if scr in wt else warn)(f"weekly task runs {scr}")
     # only flag an ACTUAL invocation; the task legitimately mentions --e2e to forbid it
     if re.search(r"\.py[^\n`]*--e2e", wt):

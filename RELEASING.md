@@ -17,6 +17,7 @@ mechanises most of what follows.
 ```bash
 python3 plugins/token-efficient-scripts/scripts/test-cheatsheet.py      # advice still correct?
 python3 plugins/token-efficient-scripts/scripts/test-pre-bash-man.py    # hook still correct?
+python3 plugins/token-efficient-scripts/scripts/test-session-hooks.py   # shell fix, summary hook, audit
 python3 plugins/token-efficient-scripts/scripts/bench.py                # levers
 python3 plugins/token-efficient-scripts/scripts/bench-recovery.py       # recovery
 ```

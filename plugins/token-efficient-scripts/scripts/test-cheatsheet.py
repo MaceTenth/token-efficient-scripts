@@ -23,6 +23,7 @@ def sh(c):
     r = s.run(["bash", "-c", c], capture_output=True, text=True, timeout=30)
     return ((r.stdout or "") + (r.stderr or "")).strip(), r.returncode
 
+ZSH = shutil.which("zsh") or "bash"
 SIZE = os.path.getsize(f"{D}/f.txt")
 TWO_AGO = (dt.date.today() - dt.timedelta(days=2)).isoformat()
 
@@ -42,6 +43,8 @@ ROWS = [
   lambda o, r: o.startswith("ZZZ 111") and o.rstrip().endswith("1")),   # changed, and no backup file left
  ("find basename",  "-mindepth 1 -exec basename",   f"/usr/bin/find {D}/fnd/ -maxdepth 1 -mindepth 1 -exec basename {{}} ';' | sort | tr '\\n' ' '",
   lambda o, r: o == "a.txt b"),                      # basenames only, start dir excluded
+ ("quoted glob",    "`--include='*.py'`",          f"cd {D} && {ZSH} -fc \"/usr/bin/grep -rl --include='*.txt' aaa . | sort | head -1\"",
+  lambda o, r: o == "./f.txt"),
  ("perl alarm",     "perl -e 'alarm",               "perl -e 'alarm 1; exec @ARGV' sleep 5 >/dev/null 2>&1; echo rc=$?",
   lambda o, r: "rc=142" in o),      # bash may append an async "Alarm clock" notice
 ]

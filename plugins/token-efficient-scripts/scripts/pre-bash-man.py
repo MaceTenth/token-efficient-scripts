@@ -39,15 +39,15 @@ def main():
                 f"contain the answer. Recover cheapest-first instead:\n"
                 f"1. Re-read the error you already have — BSD/macOS tools print their usage when "
                 f"they reject a flag (solves ~3/8 cases for free).\n"
-                f"2. `{tool} --help` (~58 tokens).\n"
-                f"3. Grep the page, tightly: "
-                f"`man {tool} | col -b | grep -nE -m3 -B2 -A3 '<concept>'` — probe the concept "
+                f"2. Ask --help and the page together, in ONE call: "
+                f"`{tool} --help 2>&1 | head -20; man {tool} | col -b | grep -nE -m3 -B2 -A3 '<concept>'` "
+                f"— probe the concept "
                 f"(depth, size of file, in-place, null), not the flag you guessed. `-B2` because "
                 f"flag names sit above their prose; `-m3` not `| head -N`, which gets eaten by "
                 f"early false positives.\n"
-                f"4. Nothing returned? The flag does not exist here — search the web (~800 tokens). "
+                f"3. Nothing returned? The flag does not exist here — search the web (~800 tokens). "
                 f"That is the only thing a man page structurally cannot tell you.\n"
-                f"Measured: 26,316 -> 438 tokens for the same answers. "
+                f"Measured: same 6/8 answers as full pages for ~2% of the tokens. "
                 f"Override with `TE_ALLOW_MAN=1 man {tool}` if you truly need the whole page."}}))
         return
 

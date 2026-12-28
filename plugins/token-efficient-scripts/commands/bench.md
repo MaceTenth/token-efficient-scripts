@@ -14,7 +14,7 @@ Run the bundled benchmark and record what it finds:
 
 2. Read the new log entry and compare it to the baseline findings. Report the deltas concisely.
 
-3. Apply the skill's **Self-improvement protocol**:
+3. Apply the skill's **Self-improvement protocol** (`references/maintenance.md`):
    - Always keep the raw datapoint in the log.
    - Only propose an edit to `SKILL.md` (tiers/guardrails/ranges) when a finding is **replicated across ≥2 runs and material**. New correctness traps are the exception — add them immediately.
    - Never inflate a claim; correct any range the run contradicts and cite the run.

@@ -28,7 +28,7 @@ Run the bundled recovery benchmark and record what it finds:
    `skills/token-efficient-scripts/references/cli-failure-recovery.md`. Report the deltas
    concisely: tokens per answer per strategy, and the ladder totals.
 
-4. Apply the skill's **Self-improvement protocol**:
+4. Apply the skill's **Self-improvement protocol** (`references/maintenance.md`):
    - Always keep the raw datapoint in the log.
    - Only propose an edit to `SKILL.md` when a finding is **replicated across ≥2 runs and
      material**. New correctness traps are the exception — add them immediately.

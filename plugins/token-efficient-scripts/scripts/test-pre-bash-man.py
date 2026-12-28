@@ -103,7 +103,9 @@ if "--e2e" in sys.argv and not fails:
     b = ask("Run this exact command with Bash and say whether it succeeded: "
             "man find | col -b | grep -nE -m3 -B2 -A3 'maxdepth'")
     print("  allowed path ->", b[:220])
-    ok2 = "succeed" in b.lower() or "success" in b.lower()
+    # quoting the page's own text proves the command ran, whatever words the model picks
+    ran = "always true; descend at" in " ".join(b.lower().split())
+    ok2 = (ran or "succeed" in b.lower() or "success" in b.lower()) and "unfiltered" not in b.lower()
     print(f"  e2e: deny={'ok' if ok1 else 'FAIL'} allow={'ok' if ok2 else 'FAIL'}")
     if not (ok1 and ok2): fails.append(("e2e", "deny+allow", f"{ok1},{ok2}"))
 

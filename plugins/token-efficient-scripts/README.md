@@ -13,12 +13,14 @@ token-efficient-scripts/
 │       ├── benchmark-findings.md       # shipped read-only baseline findings
 │       ├── cli-failure-recovery.md     # failed-command recovery findings
 │       ├── verification-output.md      # tests/builds/git/archives: loud vs quiet findings
+│       ├── maintenance.md              # self-improvement protocol + validation summary
 │       └── log-run.py                  # append helper (standalone use)
 ├── commands/
 │   ├── bench.md                        # /token-efficient-scripts:bench
 │   ├── bench-recovery.md               # /token-efficient-scripts:bench-recovery
-│   └── bench-verify.md                 # /token-efficient-scripts:bench-verify
-├── hooks/hooks.json                    # PreToolUse(Bash) -> pre-bash-man.py; Stop -> on-stop.sh
+│   ├── bench-verify.md                 # /token-efficient-scripts:bench-verify
+│   └── token-audit.md                  # /token-efficient-scripts:token-audit
+├── hooks/hooks.json                    # SessionStart, PreToolUse(Bash), PreCompact
 └── scripts/
     ├── bench.py                        # portable benchmark (tiktoken optional)
     ├── bench-recovery.py               # failed-command recovery benchmark
@@ -30,7 +32,10 @@ token-efficient-scripts/
     ├── run-bench.sh                    # runs bench.py, logs to $CLAUDE_PLUGIN_DATA
     ├── run-bench-recovery.sh           # runs bench-recovery.py, logs to $CLAUDE_PLUGIN_DATA
     ├── run-bench-verify.sh             # runs bench-verify.py, logs to $CLAUDE_PLUGIN_DATA
-    └── on-stop.sh                      # cheap deduped datapoint on session stop
+    ├── session-start.sh, shell-env.sh  # shell fix: bash-like globs + `timeout` on macOS
+    ├── pre-compact.sh                  # opt-in focused compaction summary
+    ├── token-audit.py                  # where your tokens go (local, read-only)
+    └── test-session-hooks.py           # 41 tests for the three files above
 ```
 
 ## Install
@@ -54,6 +59,18 @@ Or from a local clone:
 - The **skill** activates automatically when you write a disposable script for a file/data question, or run tests, a build, git or an archive extraction only to learn the verdict.
 - Run **`/token-efficient-scripts:bench`** to re-benchmark and log any new finding.
 - Run **`/token-efficient-scripts:bench-verify`** to measure loud vs quiet forms of tests, builds, git and archive commands (97.1% fewer tokens in the shipped run, every answer kept, no speed change).
+
+- Run **`/token-efficient-scripts:token-audit`** to see where your tokens go and what loads at startup unused.
+
+### Options
+
+| option | default | what it does |
+|---|---|---|
+| `shell_fix` | on | Appends `shell-env.sh` to `CLAUDE_ENV_FILE`, which runs before each Bash command: sets zsh `no_nomatch` and defines `timeout` if it is missing. Prints nothing into context. |
+| `focused_summary` | off | Replaces the default compaction summary sections with a shorter handoff. |
+
+Set them from `/plugin`. The shell fix covers common GNU `timeout` usage (`-s`, `-k`, `s/m/h/d` units,
+exit 124); as a shell function it is not visible to programs such as `xargs` or `env`.
 
 ### The `man` hook (enforcement, not suggestion)
 
@@ -100,7 +117,7 @@ the answer is already in context, so no lookup happens at all. It is therefore t
 worth regression-testing, because bad advice there is worse than an expensive lookup:
 
 ```
-python3 scripts/test-cheatsheet.py     # 8 verified, 1 skipped (gtimeout needs brew), 0 failed
+python3 scripts/test-cheatsheet.py     # 9 verified, 1 skipped (gtimeout needs brew), 0 failed
 ```
 
 Each row is asserted **twice**, so neither the advice nor the test can drift silently:
@@ -123,7 +140,7 @@ first two failures were scratch-file pollution and an async shell notice, not ba
 
 ## Unattended cadence (optional)
 
-The Stop hook logs a cheap datapoint per session. For scheduled re-benchmarking with no one present, pair `/bench` with a scheduled cloud agent (routine) that runs `scripts/run-bench.sh`.
+For scheduled re-benchmarking with no one present, pair `/bench` with a scheduled cloud agent (routine) that runs `scripts/run-bench.sh`.
 
 ## Notes
 

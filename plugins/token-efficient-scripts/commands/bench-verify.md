@@ -24,7 +24,7 @@ Run the bundled benchmark and record what it finds:
    `skills/token-efficient-scripts/references/verification-output.md`. Report the
    habit -> recommended tokens per scenario and the total.
 
-4. Apply the skill's **Self-improvement protocol**:
+4. Apply the skill's **Self-improvement protocol** (`references/maintenance.md`):
    - Always keep the raw datapoint in the log.
    - **`all recommended forms kept the answer: False` is the most important result** — a quiet
      form in `SKILL.md` no longer answers the question on this host. Flag it; do not loosen the

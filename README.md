@@ -29,13 +29,32 @@ Every token a command prints is injected into context **and re-billed every turn
 
 ---
 
-## Tool selection order (decide this first)
+> **What these percentages mean.** They are reductions in **command output**, not in your bill. In a
+> 60-run A/B test on five short tasks (Opus 5.5, v0.7.0), the plugin cut tool output by about 27% and
+> showed **no measurable cost saving** ($0.122 vs $0.119 per task), with every graded answer correct in both.
 
-1. **Native Claude Code tool** if one fits — **Grep** (content search), **Glob** (find files), **Read**, **Edit**, **Write**. Optimized, output-capped, and cross-platform (they work on native Windows without Git Bash, where shell `grep`/`find` don't exist). Don't shell out to `grep`/`find`/`cat`/`sed` when a native tool covers the job.
-2. **Bash** for what they don't do — aggregation & transforms: `awk`, `jq`, counts, sums, group-by, multi-stage pipelines.
-3. **Python** only when a one-liner can't do it cleanly.
+---
 
-Then apply the three tiers below to whatever you write.
+## New in v0.8.0: fewer wasted calls
+
+Thirty days of real transcripts showed something the synthetic benchmarks could not: most of the
+cost was **re-reading context on every call**, so a wasted round trip costs more than a chatty command.
+
+- **Shell fix (on by default).** A `SessionStart` hook makes unmatched globs behave as in bash
+  (`grep --include=*.py` no longer aborts in zsh) and provides `timeout` on macOS. These two were the
+  most common shell failures in those transcripts: 529 and 58 in 30 days.
+- **One-call recovery.** `--help` and the tight man-page grep now run together: **5 calls instead
+  of 9** for the eight benchmark failures, same 6/8 solved (546 vs 378 tokens, chars/4 proxy).
+- **`/token-efficient-scripts:token-audit`.** Local, read-only report on where your tokens go,
+  including plugins, skills and connectors that load at startup but are never used.
+- **Focused compaction summaries (opt-in).** A `PreCompact` hook replaces the default summary
+  sections with a shorter handoff. On five real sessions it was about a third smaller than the default
+  format, with fact recall not measurably different (73% vs 77%, 60 questions).
+- **Removed:** the `Stop` hook, which re-measured the same synthetic file after every reply.
+
+Both hooks are plugin options (`shell_fix`, `focused_summary`), set from `/plugin`.
+
+---
 
 ## How it works — three tiers, by impact
 
@@ -104,7 +123,7 @@ All optimized commands were verified to return the **same answer** as their base
 
 ---
 
-## New in v0.7.0 — commands you run only to check something
+## v0.7.0 — commands you run only to check something
 
 Tests, builds, git and archive extraction print a running log by default. The agent usually
 needs one line of it: *did it pass*, *what broke*, or *which files*. Most of these tools already
@@ -194,7 +213,7 @@ the ladder instead of just refusing. **To disable:** remove the `PreToolUse` blo
 
 ---
 
-## New in v0.5.0 — when a command *fails*
+## v0.5.0 — when a command *fails*
 
 Everything above is about writing a good command. This is about the moment one **fails** — where
 the default agent reflex, *read the man page*, is the most expensive habit available.
@@ -282,6 +301,8 @@ scenarios it returned **0 tokens**, an instant escalate signal instead of 8,955 
 
 ## What it saves (illustrative)
 
+> These figures are modelled from output size alone. The v0.8.0 A/B test above did not reproduce a cost saving on short tasks.
+
 An active user (~3,000 throwaway scripts/month, single-read baseline; not a universal guarantee — depends on task mix, tokenizer, caching):
 
 | Model | Without | With | Saved |
@@ -319,6 +340,7 @@ Claude Code then refreshes the marketplace and updates installed plugins in the 
 
 - The **skill** activates automatically when you write a disposable script for a file/data question.
 - **`/token-efficient-scripts:bench`** — re-runs the benchmark locally and appends the result to your own `${CLAUDE_PLUGIN_DATA}/findings-log.md`. It runs entirely on your machine and does **not** push anywhere.
+- **`/token-efficient-scripts:token-audit`**: reports where your tokens go and what loads at startup unused. Local, read-only, prints aggregates only.
 - **`/token-efficient-scripts:bench-recovery`** — re-runs the failed-command recovery benchmark. Scenarios are prechecked, so on GNU userland it correctly reports *not applicable* rather than inventing numbers. `BENCH_NET=0` skips the network leg.
 - **`/token-efficient-scripts:bench-verify`**: re-runs the verification-output benchmark (tests, builds, git, archives). A scenario whose tool isn't installed is reported *not applicable*; it exits non-zero if a quiet form ever loses the answer.
 
@@ -333,7 +355,7 @@ python3 plugins/token-efficient-scripts/scripts/check-release.py
 
 It verifies the version agrees across `plugin.json`, `CHANGELOG.md` and the live `slide.html`,
 that headline numbers match across all five files that quote them, that no reduction is rounded
-up, that both test suites pass, and that the weekly task runs every benchmark without invoking
+up, that all test suites pass, and that the weekly task runs every benchmark without invoking
 the paid `--e2e` mode.
 
 ## Self-improvement model
@@ -346,7 +368,7 @@ the paid `--e2e` mode.
 
 ```
 .claude-plugin/marketplace.json      # marketplace manifest (macetenth-plugins)
-plugins/token-efficient-scripts/     # the plugin: skill + /bench + /bench-recovery + /bench-verify + hooks + benchmarks
+plugins/token-efficient-scripts/     # the plugin: skill + /bench + /bench-recovery + /bench-verify + /token-audit + hooks + benchmarks
 slide.html                           # one-slide explainer
 ```
 

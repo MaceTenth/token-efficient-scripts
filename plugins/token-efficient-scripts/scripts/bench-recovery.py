@@ -123,6 +123,10 @@ B = ladder(["error only", "--help", "man (full)"], "B. error -> --help -> full m
 C = ladder(["error only", "--help", "man|grep TIGHT"], "C. error -> --help -> tight man|grep")
 D = ladder(["error only", "--help", "man|grep TIGHT"],
            "D. C, then the web for what local docs lack", search="web (cheat.sh)") if NET else None
+for r in rows:                             # --help and the tight grep merged into a single call
+    h, g = r["s"]["--help"], r["s"]["man|grep TIGHT"]
+    r["s"]["help+grep, one call"] = (h[0] + g[0], h[1] or g[1], h[2] + g[2])
+M = ladder(["error only", "help+grep, one call"], "E. error -> --help and tight man|grep in ONE call (recommended)")
 print("\nfixes verified to produce a correct answer:")
 for r in rows: print(f"   {'OK  ' if r['fix_ok'] else 'FAIL'} {r['name']:<26} -> {r['out']}")
 
@@ -132,7 +136,7 @@ if len(sys.argv) > 1:
     for k in K:
         b.append(f"- {k}: {tot[k]} tok, solved {sol[k]}/{N}, "
                  f"{(f'{tot[k]/sol[k]:.0f}' if sol[k] else 'never')} tok/answer, {sec[k]:.2f}s")
-    for lab, L in (("A naive full man", A), ("B error/help/full man", B), ("C error/help/tight grep", C)) + ((("D C+web", D),) if D else ()):
+    for lab, L in (("A naive full man", A), ("B error/help/full man", B), ("C error/help/tight grep", C)) + ((("D C+web", D),) if D else ()) + (("E one-call help+grep", M),):
         b.append(f"- ladder {lab}: {L[0]} tok, {L[1]}/{N} solved, {L[2]} calls, {L[3]:.2f}s")
     b.append(f"- all fixes verified correct: {all(r['fix_ok'] for r in rows)}")
     open(sys.argv[1], "a").write(f"\n---\n# /bench-recovery run — {d.date.today()}\n\n" + "\n".join(b) + "\n")
